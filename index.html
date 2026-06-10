@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WC26 BetBoard — made by moesb</title>
+<title>WC26 BetBoard — made by moesb 🦶</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='80' font-size='80'>🦶</text></svg>">
 <style>
   :root{
     --bg:#0f1923; --card:#1a2c38; --card2:#213743; --accent:#00e701;
@@ -16,6 +17,8 @@
   header h1 span{color:var(--accent)}
   .byline{color:var(--muted);font-size:13px;margin-top:4px}
   .byline b{color:var(--gold)}
+  .madeby{font-size:22px;font-weight:900;letter-spacing:4px;color:var(--gold);margin-top:8px;text-shadow:0 0 18px rgba(255,194,51,.35)}
+  .madeby span{color:var(--accent)}
   .updated{color:var(--muted);font-size:12px;margin-top:6px}
   .keybox{margin-top:10px;display:none;justify-content:center;gap:6px;flex-wrap:wrap}
   .keybox.open{display:flex}
@@ -116,8 +119,9 @@
 </head>
 <body>
 <header>
-  <h1>⚽ WC26 <span>BetBoard</span></h1>
-  <div class="byline">made by <b>moesb</b> · live World Cup 2026 odds &amp; probabilities</div>
+  <h1 title="lucky feet, locked in 🦶">⚽ WC26 <span>BetBoard</span></h1>
+  <div class="madeby">MADE BY <span>MOESB</span></div>
+  <div class="byline">live World Cup 2026 odds &amp; probabilities · world-class picks from head to toe 🦶</div>
   <div class="updated" id="updated">loading…</div>
   <div class="keybox" id="keybox">
     <input type="text" id="keyInput" placeholder="Paste your Odds API key here">
@@ -148,7 +152,7 @@
     <div class="safest" id="ouPicks"></div>
   </div>
   <div class="section-title">📅 Matches</div>
-  <div id="matches"><div class="loading">Fetching live data…</div></div>
+  <div id="matches"><div class="loading">Fetching live data… on foot 🦶</div></div>
 </div>
 
 <div class="modal-bg" id="modalBg">
@@ -164,7 +168,8 @@
 
 <footer>
   Base odds via ESPN/DraftKings + multi-bookmaker consensus via The Odds API. Payout lines show <b>total return</b> at your stake (includes your stake back; profit shown separately on pick cards). "Est. goals" is a simple model estimate derived from the O/U line and win probabilities — not official xG. Stake isn't in any free feed (no public API), but its prices track these books within a few cents — always confirm the live price on Stake before betting. <b>Value picks</b> show small statistical edges vs the market average, not sure things — at +3% edge you still lose the bet most of the time when the pick is an underdog.<br>
-  <b>Reality check:</b> "Safest" = heaviest favorite by implied probability. A 75% favorite still loses 1 in 4 times. The margin works against you on every bet and no bet is guaranteed. 18+ — set a limit before the tournament and never bet money you can't afford to lose.
+  <b>Reality check:</b> "Safest" = heaviest favorite by implied probability. A 75% favorite still loses 1 in 4 times — nothing stings like the agony of de-feet. The margin works against you on every bet and no bet is guaranteed. 18+ — set a limit before the tournament and never bet money you can't afford to lose.<br>
+  <span style="opacity:.65">WC26 BetBoard · made by moesb · no feet were harmed in the making of this site 🦶</span>
 </footer>
 
 <script>
@@ -400,7 +405,7 @@ function parseEvent(ev){
 }
 
 async function load(){
-  document.getElementById("matches").innerHTML = '<div class="loading">Fetching live data…</div>';
+  document.getElementById("matches").innerHTML = '<div class="loading">Fetching live data… on foot 🦶</div>';
   document.getElementById("safestWrap").style.display = "none";
   try{
     const res = await fetch(BASE + "/scoreboard?dates=" + rangeParam() + "&limit=200");
@@ -440,7 +445,7 @@ function sideData(m, k){
 function render(ms){
   indexTeams(ms);
   const wrap = document.getElementById("matches");
-  if(!ms.length){ wrap.innerHTML = '<div class="loading">No matches found in this window.</div>'; return; }
+  if(!ms.length){ wrap.innerHTML = '<div class="loading">No matches in this window — feet up, rest day 🦶</div>'; return; }
 
   const picks = [];
   ms.filter(m=>m.state==="pre").forEach(m=>{
@@ -534,7 +539,7 @@ function render(ms){
             <div class="dec">${x.price? x.price.toFixed(2)+"x @ "+x.book : "fair "+x.fair.toFixed(2)+"x"}</div>
             ${x.price? `<div class="pay">${money(stake)} → ${money(stake*x.price)}</div>`:""}
           </div>`).join("") + '</div>' +
-          `<div class="xg">Est. goals (model): <b>${m.home.abbr||m.home.name} ${oa.lh.toFixed(1)} – ${oa.la.toFixed(1)} ${m.away.abbr||m.away.name}</b> · most likely score <b>${oa.score.h}–${oa.score.a}</b> (${(oa.score.p*100).toFixed(0)}%)</div>`;
+          `<div class="xg" title="calculated by foot 🦶">Est. goals (foot model 🦶): <b>${m.home.abbr||m.home.name} ${oa.lh.toFixed(1)} – ${oa.la.toFixed(1)} ${m.away.abbr||m.away.name}</b> · most likely score <b>${oa.score.h}–${oa.score.a}</b> (${(oa.score.p*100).toFixed(0)}%)</div>`;
       }
       oddsHtml = '<div class="oddsrow">' + cells.map(c=>`
         <div class="odd ${(!done && !live && c.o.p===best)?"best":""}">
