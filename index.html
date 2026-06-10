@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WC26 BetBoard — made by moesb</title>
+<style>
+  :root{
+    --bg:#0f1923; --card:#1a2c38; --card2:#213743; --accent:#00e701;
+    --text:#e8eef2; --muted:#7f8fa3; --gold:#ffc233; --red:#ff5860; --blue:#4da3ff;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,-apple-system,sans-serif}
+  body{background:var(--bg);color:var(--text);min-height:100vh}
+  header{padding:28px 20px 16px;text-align:center;background:linear-gradient(180deg,#142430,var(--bg))}
+  header h1{font-size:26px;letter-spacing:.5px}
+  header h1 span{color:var(--accent)}
+  .byline{color:var(--muted);font-size:13px;margin-top:4px}
+  .byline b{color:var(--gold)}
+  .updated{color:var(--muted);font-size:12px;margin-top:6px}
+  .keybox{margin-top:10px;display:none;justify-content:center;gap:6px;flex-wrap:wrap}
+  .keybox.open{display:flex}
+  .keybox input{background:var(--card);border:1px solid #2e4553;color:var(--text);border-radius:8px;padding:7px 10px;width:320px;max-width:80vw;font-size:12px}
+  .keybox button{background:var(--accent);color:#06340a;border:none;border-radius:8px;padding:7px 14px;font-weight:700;cursor:pointer;font-size:12px}
+  .keynote{width:100%;color:var(--muted);font-size:11px}
+  .keynote a{color:var(--blue)}
+  .controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:14px 16px}
+  .controls button{background:var(--card);color:var(--text);border:1px solid #2e4553;border-radius:20px;
+    padding:8px 16px;cursor:pointer;font-size:13px;transition:.15s}
+  .controls button:hover{border-color:var(--accent)}
+  .controls button.active{background:var(--accent);color:#06340a;font-weight:700;border-color:var(--accent)}
+  .wrap{max-width:980px;margin:0 auto;padding:0 14px 40px}
+  .section-title{font-size:15px;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px;margin:22px 0 10px}
+  .safest{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}
+  .safe-card{background:linear-gradient(135deg,#1d3a2a,#16242e);border:1px solid #2e6b45;border-radius:12px;padding:14px}
+  .safe-card .rank{color:var(--accent);font-weight:800;font-size:12px}
+  .safe-card .pick{font-size:17px;font-weight:700;margin:4px 0}
+  .safe-card .meta{color:var(--muted);font-size:12px}
+  .safe-card .prob{color:var(--accent);font-weight:700}
+  .match{background:var(--card);border-radius:14px;padding:16px;margin-bottom:12px;border:1px solid #243d4b}
+  .match-top{display:flex;justify-content:space-between;color:var(--muted);font-size:12px;margin-bottom:10px;flex-wrap:wrap;gap:4px}
+  .teams{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .team{display:flex;align-items:center;gap:10px;flex:1;min-width:0}
+  .team img{width:34px;height:34px;object-fit:contain}
+  .team .name{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .team .form{color:var(--muted);font-size:11px;letter-spacing:2px}
+  .team.away{flex-direction:row-reverse;text-align:right}
+  .vs{color:var(--muted);font-size:12px;padding:0 6px}
+  .score{font-size:20px;font-weight:800;padding:0 8px}
+  .oddsrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:14px}
+  .odd{background:var(--card2);border-radius:10px;padding:10px;text-align:center;position:relative;border:1px solid transparent}
+  .odd .lbl{color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .odd .ml{font-size:16px;font-weight:800;margin:2px 0}
+  .odd .dec{color:var(--blue);font-size:11px}
+  .odd .pct{font-size:12px;color:var(--text);margin-top:3px}
+  .odd .bar{height:4px;border-radius:2px;background:#0c141b;margin-top:6px;overflow:hidden}
+  .odd .bar i{display:block;height:100%;background:var(--accent)}
+  .odd.best{border-color:var(--accent)}
+  .odd.best::after{content:"SAFEST";position:absolute;top:-9px;right:8px;background:var(--accent);
+    color:#06340a;font-size:9px;font-weight:800;padding:2px 6px;border-radius:8px}
+  .est{color:var(--muted);font-size:10px}
+  .mkt{color:var(--gold);font-size:10px;margin-top:2px}
+  .no-odds{color:var(--muted);font-size:13px;margin-top:12px;text-align:center}
+  .status-live{color:var(--red);font-weight:700}
+  .err{background:#3a1d22;border:1px solid var(--red);border-radius:12px;padding:18px;margin:20px 0;font-size:14px;line-height:1.5}
+  .loading{text-align:center;color:var(--muted);padding:50px 0;font-size:15px}
+  footer{max-width:980px;margin:0 auto;padding:18px 16px 36px;color:var(--muted);font-size:12px;line-height:1.6;border-top:1px solid #223543}
+  footer b{color:var(--gold)}
+  .refresh{background:none;border:none;color:var(--accent);cursor:pointer;font-size:12px;text-decoration:underline}
+  .team.clickable{cursor:pointer;border-radius:8px;padding:4px;margin:-4px;transition:.15s}
+  .team.clickable:hover{background:var(--card2)}
+  .modal-bg{position:fixed;inset:0;background:rgba(5,10,15,.75);display:none;align-items:flex-start;justify-content:center;z-index:50;padding:30px 12px;overflow-y:auto}
+  .modal-bg.open{display:flex}
+  .modal{background:var(--card);border:1px solid #2e4553;border-radius:16px;max-width:560px;width:100%;padding:20px}
+  .modal-head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+  .modal-head img{width:44px;height:44px;object-fit:contain}
+  .modal-head h2{font-size:20px}
+  .modal-close{margin-left:auto;background:var(--card2);border:none;color:var(--text);border-radius:8px;width:30px;height:30px;cursor:pointer;font-size:14px}
+  .pills{display:flex;gap:5px;margin:10px 0 4px}
+  .pill{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
+  .pill.W{background:var(--accent);color:#06340a}
+  .pill.D{background:var(--gold);color:#4a3500}
+  .pill.L{background:var(--red);color:#fff}
+  .mrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #243d4b;font-size:13px}
+  .mrow:last-child{border-bottom:none}
+  .mrow .res{width:22px;height:22px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex:none}
+  .mrow .res.W{background:var(--accent);color:#06340a}
+  .mrow .res.D{background:var(--gold);color:#4a3500}
+  .mrow .res.L{background:var(--red);color:#fff}
+  .mrow .res.U{background:var(--card2);color:var(--muted)}
+  .mrow .opp{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mrow .sc{font-weight:800}
+  .mrow .when{color:var(--muted);font-size:11px;text-align:right;flex:none;max-width:160px}
+  .stakebox{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid #2e4553;border-radius:20px;padding:4px 8px 4px 14px;font-size:13px;color:var(--muted)}
+  .stakebox input{background:var(--card2);border:1px solid #2e4553;color:var(--text);border-radius:14px;padding:5px 10px;width:90px;font-size:13px;font-weight:700}
+  .odd .pay{color:var(--gold);font-size:11px;font-weight:700;margin-top:3px}
+  .totrow{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .xg{color:var(--muted);font-size:12px;margin-top:10px;text-align:center}
+  .xg b{color:var(--text)}
+  .value-card{background:linear-gradient(135deg,#3a2f15,#16242e);border:1px solid #8a6d1f;border-radius:12px;padding:14px;cursor:pointer}
+  .value-card .rank{color:var(--gold);font-weight:800;font-size:12px}
+  .value-card .pick{font-size:17px;font-weight:700;margin:4px 0}
+  .value-card .meta{color:var(--muted);font-size:12px}
+  .value-card .ev{color:var(--gold);font-weight:700}
+  .ourow{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+  .odd.mini{padding:8px 6px}
+  .odd.mini .ml{font-size:14px}
+  .odd.bestou{border-color:var(--blue)}
+  .odd.bestou::after{content:"SAFEST O/U";position:absolute;top:-9px;right:4px;background:var(--blue);
+    color:#06223a;font-size:8px;font-weight:800;padding:2px 5px;border-radius:8px}
+  .ou-card{background:linear-gradient(135deg,#16304a,#16242e);border:1px solid #2c5a8a;border-radius:12px;padding:14px}
+  .ou-card .rank{color:var(--blue);font-weight:800;font-size:12px}
+  .ou-card .pick{font-size:17px;font-weight:700;margin:4px 0}
+  .ou-card .meta{color:var(--muted);font-size:12px}
+  .ou-card .prob{color:var(--blue);font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <h1>⚽ WC26 <span>BetBoard</span></h1>
+  <div class="byline">made by <b>moesb</b> · live World Cup 2026 odds &amp; probabilities</div>
+  <div class="updated" id="updated">loading…</div>
+  <div class="keybox" id="keybox">
+    <input type="text" id="keyInput" placeholder="Paste your Odds API key here">
+    <button onclick="saveKey()">Save</button>
+    <div class="keynote">Free key at <a href="https://the-odds-api.com" target="_blank">the-odds-api.com</a> (500 credits/month) → unlocks prices from dozens of bookmakers + best-price comparison. Stored only on this device.</div>
+  </div>
+</header>
+
+<div class="controls" id="controls">
+  <button data-range="today">Today</button>
+  <button data-range="tomorrow">Tomorrow</button>
+  <button data-range="week" class="active">Next 7 days</button>
+  <button data-range="all">Full tournament</button>
+  <div class="stakebox">Stake $<input id="stakeIn" type="number" min="1" step="50"></div>
+</div>
+
+<div class="wrap">
+  <div id="safestWrap" style="display:none">
+    <div class="section-title">🔒 Safest picks on the board (highest implied probability)</div>
+    <div class="safest" id="safest"></div>
+  </div>
+  <div id="valueWrap" style="display:none">
+    <div class="section-title">💎 Value picks (best price beats the market consensus)</div>
+    <div class="safest" id="valuePicks"></div>
+  </div>
+  <div id="ouWrap" style="display:none">
+    <div class="section-title">🎯 Safest over/under bets (goal model)</div>
+    <div class="safest" id="ouPicks"></div>
+  </div>
+  <div class="section-title">📅 Matches</div>
+  <div id="matches"><div class="loading">Fetching live data…</div></div>
+</div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <div class="modal-head">
+      <img id="mLogo" src="" alt="" style="display:none">
+      <h2 id="mName"></h2>
+      <button class="modal-close" onclick="closeTeam()">✕</button>
+    </div>
+    <div id="mBody"><div class="loading">Loading team data…</div></div>
+  </div>
+</div>
+
+<footer>
+  Base odds via ESPN/DraftKings + multi-bookmaker consensus via The Odds API. Payout lines show <b>total return</b> at your stake (includes your stake back; profit shown separately on pick cards). "Est. goals" is a simple model estimate derived from the O/U line and win probabilities — not official xG. Stake isn't in any free feed (no public API), but its prices track these books within a few cents — always confirm the live price on Stake before betting. <b>Value picks</b> show small statistical edges vs the market average, not sure things — at +3% edge you still lose the bet most of the time when the pick is an underdog.<br>
+  <b>Reality check:</b> "Safest" = heaviest favorite by implied probability. A 75% favorite still loses 1 in 4 times. The margin works against you on every bet and no bet is guaranteed. 18+ — set a limit before the tournament and never bet money you can't afford to lose.
+</footer>
+
+<script>
+const BASE = "https://site.api.espn.com/apis/site/v2/sports/soccer/fifa.world";
+const ODDS_API = "https://api.the-odds-api.com/v4/sports/soccer_fifa_world_cup/odds";
+let range = "week";
+let oddsKey = localStorage.getItem("oddsApiKey") || "bf1ac88805e8386966e3d2a5d3dc02d2";
+let stake = parseFloat(localStorage.getItem("stakeAmt")) || 1000;
+let LAST_MS = [];
+
+function ymd(d){ return d.toISOString().slice(0,10).replace(/-/g,""); }
+function rangeParam(){
+  const now = new Date();
+  if(range==="today")    return ymd(now);
+  if(range==="tomorrow") { const t=new Date(now.getTime()+864e5); return ymd(t); }
+  if(range==="week")     { const e=new Date(now.getTime()+7*864e5); return ymd(now)+"-"+ymd(e); }
+  return "20260611-20260719";
+}
+function num(v){ const n = parseFloat(String(v).replace("+","")); return isNaN(n)? null : n; }
+function mlToProb(ml){ ml=num(ml); if(ml==null) return null; return ml<0 ? (-ml)/(-ml+100) : 100/(ml+100); }
+function mlToDec(ml){ ml=num(ml); if(ml==null) return null; return ml<0 ? 1+100/(-ml) : 1+ml/100; }
+function probToMl(p){ return p>=.5 ? -Math.round(100*p/(1-p)) : Math.round(100*(1-p)/p); }
+function fmtMl(ml){ const n=num(ml); if(n==null) return "—"; return n>0 ? "+"+n : String(n); }
+function median(a){ const s=[...a].sort((x,y)=>x-y); const m=Math.floor(s.length/2); return s.length%2? s[m] : (s[m-1]+s[m])/2; }
+
+function buildOdds(hMl, dMl, aMl, extra, est){
+  est = est || {};
+  const raw = {h:mlToProb(hMl), d:mlToProb(dMl), a:mlToProb(aMl)};
+  const sum = (raw.h||0)+(raw.d||0)+(raw.a||0);
+  const mk = (ml,k)=>({ml, dec:mlToDec(ml), p: sum? (raw[k]||0)/sum : null, est: !!est[k]});
+  return Object.assign({h:mk(hMl,"h"), d:mk(dMl,"d"), a:mk(aMl,"a")}, extra||{});
+}
+
+function oddsFromDetails(details, drawMl, homeAbbr, extra){
+  const m = /([A-Z]{2,4})\s*([+-]\d+)/.exec(details||"");
+  if(!m) return null;
+  const favMl = num(m[2]), pFav = mlToProb(favMl), pDraw = mlToProb(drawMl);
+  if(pFav==null) return null;
+  const pDog = Math.max(0.02, 1.06 - pFav - (pDraw??0.25));
+  const dogMl = probToMl(pDog);
+  const favIsHome = m[1] === homeAbbr;
+  return favIsHome
+    ? buildOdds(favMl, drawMl, dogMl, extra, {a:true, d:drawMl==null})
+    : buildOdds(dogMl, drawMl, favMl, extra, {h:true, d:drawMl==null});
+}
+
+function extract3way(pc){
+  for(const e of pc||[]){
+    const h = e.homeTeamOdds?.moneyLine ?? num(e.moneyline?.home?.close?.odds ?? e.moneyline?.home?.current?.odds);
+    const a = e.awayTeamOdds?.moneyLine ?? num(e.moneyline?.away?.close?.odds ?? e.moneyline?.away?.current?.odds);
+    const d = e.drawOdds?.moneyLine ?? num(e.moneyline?.draw?.close?.odds ?? e.moneyline?.draw?.current?.odds);
+    if(h!=null && a!=null) return {h,a,d, ou:e.overUnder, provider:e.provider?.name};
+  }
+  return null;
+}
+
+async function fetchSummaryOdds(m){
+  try{
+    const res = await fetch(BASE + "/summary?event=" + m.id);
+    if(!res.ok) return;
+    const t = extract3way((await res.json()).pickcenter);
+    if(t) m.odds = buildOdds(t.h, t.d, t.a, {ou:t.ou ?? m.rawOu, provider:t.provider || m.rawProvider});
+  }catch(e){}
+}
+
+async function pool(items, fn, size){
+  const q = [...items];
+  await Promise.all(Array.from({length:size}, async ()=>{
+    while(q.length) await fn(q.shift());
+  }));
+}
+
+// ---------- The Odds API (multi-bookmaker) ----------
+const ALIAS = {
+  "usa":"united states","united states":"united states","korea republic":"south korea","south korea":"south korea",
+  "czechia":"czech republic","czech republic":"czech republic","turkiye":"turkey","turkey":"turkey",
+  "bosnia-herzegovina":"bosnia and herzegovina","bosnia and herzegovina":"bosnia and herzegovina",
+  "cote divoire":"ivory coast","ivory coast":"ivory coast","ir iran":"iran","iran":"iran",
+  "republic of ireland":"ireland","ireland":"ireland","cabo verde":"cape verde","cape verde":"cape verde",
+  "curacao":"curacao","new zealand":"new zealand","saudi arabia":"saudi arabia"
+};
+function norm(n){
+  n = (n||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim();
+  return ALIAS[n] || n;
+}
+function teamsMatch(a,b){
+  a=norm(a); b=norm(b);
+  if(a===b) return true;
+  return a.length>3 && b.length>3 && (a.includes(b)||b.includes(a));
+}
+
+async function fetchMarket(){
+  if(!oddsKey) return null;
+  const url = ODDS_API + "?apiKey=" + encodeURIComponent(oddsKey) + "&regions=eu,uk&markets=h2h,totals&oddsFormat=decimal";
+  const res = await fetch(url);
+  if(res.status===401){ throw new Error("Odds API key invalid"); }
+  if(!res.ok){ throw new Error("Odds API HTTP "+res.status); }
+  let remaining = null;
+  try{ remaining = res.headers.get("x-requests-remaining"); }catch(e){}
+  return {events: await res.json(), remaining};
+}
+
+function attachMarket(ms, events){
+  for(const m of ms){
+    const ev = events.find(e=>{
+      const dt = Math.abs(new Date(e.commence_time) - m.date);
+      if(dt > 3*3600*1000) return false;
+      return (teamsMatch(e.home_team,m.home.name)&&teamsMatch(e.away_team,m.away.name)) ||
+             (teamsMatch(e.home_team,m.away.name)&&teamsMatch(e.away_team,m.home.name));
+    });
+    if(!ev) continue;
+    const flipped = !teamsMatch(ev.home_team, m.home.name);
+    const acc = {h:[], d:[], a:[]};       // decimal prices per outcome
+    const best = {h:null, d:null, a:null}; // {dec, book}
+    for(const bk of ev.bookmakers||[]){
+      const mkt = (bk.markets||[]).find(x=>x.key==="h2h");
+      if(!mkt) continue;
+      for(const out of mkt.outcomes||[]){
+        let side;
+        if(norm(out.name)==="draw") side="d";
+        else if(teamsMatch(out.name, ev.home_team)) side = flipped? "a":"h";
+        else if(teamsMatch(out.name, ev.away_team)) side = flipped? "h":"a";
+        else continue;
+        const dec = num(out.price);
+        if(dec==null || dec<=1) continue;
+        acc[side].push(dec);
+        if(!best[side] || dec>best[side].dec) best[side] = {dec, book:bk.title};
+      }
+    }
+    // totals (over/under)
+    const tEntries = [];
+    for(const bk of ev.bookmakers||[]){
+      const tm = (bk.markets||[]).find(x=>x.key==="totals");
+      if(!tm) continue;
+      const ov = (tm.outcomes||[]).find(o=>norm(o.name)==="over");
+      const un = (tm.outcomes||[]).find(o=>norm(o.name)==="under");
+      if(ov?.point!=null) tEntries.push({point:num(ov.point), over:num(ov?.price), under:num(un?.price), book:bk.title});
+    }
+    let totals = null;
+    if(tEntries.length){
+      const medPt = median(tEntries.map(e=>e.point));
+      const atPt = tEntries.filter(e=>Math.abs(e.point-medPt)<.01);
+      const use = atPt.length? atPt : tEntries;
+      const bo = use.filter(e=>e.over).sort((x,y)=>y.over-x.over)[0];
+      const bu = use.filter(e=>e.under).sort((x,y)=>y.under-x.under)[0];
+      totals = {point:medPt, over:bo? {dec:bo.over, book:bo.book}:null, under:bu? {dec:bu.under, book:bu.book}:null};
+    }
+    if(!acc.h.length || !acc.a.length) continue;
+    const rp = {h:median(acc.h.map(d=>1/d)), d:acc.d.length? median(acc.d.map(d=>1/d)):0, a:median(acc.a.map(d=>1/d))};
+    const sum = rp.h+rp.d+rp.a;
+    m.market = {
+      h:{p:rp.h/sum, ...best.h}, d:{p: acc.d.length? rp.d/sum:null, ...(best.d||{})}, a:{p:rp.a/sum, ...best.a},
+      totals, books: (ev.bookmakers||[]).length
+    };
+  }
+}
+function money(x){ return "$" + Math.round(x).toLocaleString(); }
+// ---------- Poisson goal model ----------
+function fact(k){ let f=1; for(let i=2;i<=k;i++) f*=i; return f; }
+function pois(k,l){ return Math.exp(-l)*Math.pow(l,k)/fact(k); }
+function pcdf(n,l){ let s=0; for(let k=0;k<=n;k++) s+=pois(k,l); return s; }
+function solveLambda(line, pOver){
+  let lo=0.2, hi=8;
+  for(let i=0;i<40;i++){
+    const mid=(lo+hi)/2;
+    if(1-pcdf(Math.floor(line),mid) > pOver) hi=mid; else lo=mid;
+  }
+  return (lo+hi)/2;
+}
+function ouAnalysis(m){
+  const h = m.market?.h?.p ?? m.odds?.h?.p, a = m.market?.a?.p ?? m.odds?.a?.p;
+  if(h==null || a==null) return null;
+  const tot = m.market?.totals;
+  const line = tot?.point ?? m.odds?.ou ?? 2.5;
+  let pOver = 0.5;
+  if(tot?.over?.dec && tot?.under?.dec){
+    const po=1/tot.over.dec, pu=1/tot.under.dec;
+    pOver = po/(po+pu); // de-vigged market over probability
+  }
+  const lt = solveLambda(line, pOver);
+  const w = h + 0.5*(1-h-a);
+  const lh = lt*w, la = lt*(1-w);
+  let bs={p:0,h:0,a:0};
+  for(let i=0;i<=5;i++) for(let j=0;j<=5;j++){
+    const p = pois(i,lh)*pois(j,la);
+    if(p>bs.p) bs={h:i,a:j,p};
+  }
+  return {lh,la,lt,line, score:bs,
+    l15:{over:1-pcdf(1,lt), under:pcdf(1,lt)},
+    l25:{over:1-pcdf(2,lt), under:pcdf(2,lt)}};
+}
+function ouItems(m, oa){
+  const tot = m.market?.totals;
+  return [["Over 1.5",oa.l15.over,1.5,"over"],["Under 1.5",oa.l15.under,1.5,"under"],
+          ["Over 2.5",oa.l25.over,2.5,"over"],["Under 2.5",oa.l25.under,2.5,"under"]]
+    .map(([lbl,p,ln,side])=>{
+      const q = (tot && Math.abs(tot.point-ln)<.01)? tot[side] : null;
+      return {lbl, p, price:q?.dec||null, book:q?.book||null, fair:1/p};
+    });
+}
+// ----------------------------------------
+// rough expected-goals split from the O/U line + win probabilities (model estimate)
+function estGoals(m){
+  const t = m.market?.totals?.point, h = m.market?.h?.p ?? m.odds?.h?.p, a = m.market?.a?.p ?? m.odds?.a?.p;
+  const ou = t ?? m.odds?.ou;
+  if(ou==null || h==null || a==null) return null;
+  const w = h + 0.5*(1-h-a);
+  return {h:(ou*w).toFixed(1), a:(ou*(1-w)).toFixed(1), line:ou};
+}
+// ----------------------------------------------------
+
+function parseEvent(ev){
+  const comp = ev.competitions?.[0] || {};
+  const cs = comp.competitors || [];
+  const home = cs.find(c=>c.homeAway==="home") || cs[0] || {};
+  const away = cs.find(c=>c.homeAway==="away") || cs[1] || {};
+  const o = (comp.odds || [])[0] || null;
+  const state = ev.status?.type?.state || "pre";
+  const m = {
+    id: ev.id, date: new Date(ev.date),
+    venue: comp.venue?.fullName ? comp.venue.fullName + (comp.venue.address?.city ? " · "+comp.venue.address.city : "") : "",
+    note: comp.notes?.[0]?.headline || "",
+    state, statusTxt: ev.status?.type?.shortDetail || "",
+    home:{id:home.team?.id, name:home.team?.displayName||"TBD", abbr:home.team?.abbreviation||"", logo:home.team?.logo||"", score:home.score, form:home.form||""},
+    away:{id:away.team?.id, name:away.team?.displayName||"TBD", abbr:away.team?.abbreviation||"", logo:away.team?.logo||"", score:away.score, form:away.form||""},
+    odds:null, market:null, rawOu:o?.overUnder, rawProvider:o?.provider?.name, rawDetails:o?.details
+  };
+  if(o){
+    const extra = {ou:o.overUnder, provider:o.provider?.name || "book"};
+    m.odds = oddsFromDetails(o.details, o.drawOdds?.moneyLine, m.home.abbr, extra);
+  }
+  return m;
+}
+
+async function load(){
+  document.getElementById("matches").innerHTML = '<div class="loading">Fetching live data…</div>';
+  document.getElementById("safestWrap").style.display = "none";
+  try{
+    const res = await fetch(BASE + "/scoreboard?dates=" + rangeParam() + "&limit=200");
+    if(!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    const ms = (data.events||[]).map(parseEvent).sort((a,b)=>a.date-b.date);
+    LAST_MS = ms;
+    render(ms); // quick first paint
+    setStatus("getting exact prices…");
+
+    let marketNote = oddsKey ? "" : ' · <button class="refresh" onclick="toggleKey()">add Odds API key for multi-book prices</button>';
+    const jobs = [ pool(ms.filter(m=>m.state!=="post").slice(0,40), fetchSummaryOdds, 8) ];
+    if(oddsKey){
+      jobs.push(fetchMarket().then(r=>{
+        if(r){ attachMarket(ms, r.events); marketNote = " · multi-book ✓" + (r.remaining? " ("+r.remaining+" credits left)":""); }
+      }).catch(e=>{ marketNote = ' · <span style="color:var(--red)">'+e.message+'</span> <button class="refresh" onclick="toggleKey()">fix key</button>'; }));
+    }
+    await Promise.all(jobs);
+    ms.forEach(m=>delete m._oa); // recompute goal model with fresh market data
+    render(ms);
+    setStatus("last updated " + new Date().toLocaleString() + ' · <button class="refresh" onclick="load()">refresh</button>' + marketNote);
+  }catch(e){
+    document.getElementById("matches").innerHTML =
+      '<div class="err"><b>Couldn\'t fetch live data.</b><br>' +
+      'Check your internet connection, then hit refresh. If it keeps failing, the feed may be temporarily down — try again in a few minutes.<br>' +
+      '<span style="color:var(--muted)">(' + e.message + ')</span></div>';
+  }
+}
+function setStatus(html){ document.getElementById("updated").innerHTML = html; }
+
+function sideData(m, k){
+  const o = m.odds?.[k], mkt = m.market?.[k];
+  const p = mkt?.p ?? o?.p;
+  return {p, ml:o?.ml, dec: mkt?.dec ?? o?.dec, book: mkt?.book, est: !mkt && o?.est};
+}
+
+function render(ms){
+  indexTeams(ms);
+  const wrap = document.getElementById("matches");
+  if(!ms.length){ wrap.innerHTML = '<div class="loading">No matches found in this window.</div>'; return; }
+
+  const picks = [];
+  ms.filter(m=>m.state==="pre").forEach(m=>{
+    const h=sideData(m,"h"), d=sideData(m,"d"), a=sideData(m,"a");
+    if(h.p==null || a.p==null) return;
+    const opts = [
+      {pick:m.home.name, side:"h", ...h, match:m},
+      {pick:"Draw",      side:"d", ...d, match:m},
+      {pick:m.away.name, side:"a", ...a, match:m}
+    ].filter(x=>x.p!=null);
+    if(opts.length) picks.push(opts.sort((x,y)=>y.p-x.p)[0]);
+  });
+  picks.sort((x,y)=>y.p-x.p);
+  const top = picks.slice(0,5);
+  if(top.length){
+    document.getElementById("safestWrap").style.display = "block";
+    document.getElementById("safest").innerHTML = top.map((p,i)=>`
+      <div class="safe-card" style="cursor:pointer" data-tid="${p.side==='h'? p.match.home.id : p.side==='a'? p.match.away.id : ''}">
+        <div class="rank">#${i+1} SAFEST</div>
+        <div class="pick">${p.pick} ${p.side==="d"?"(draw)":"to win"}${p.est?' <span class="est">est.</span>':""}</div>
+        <div class="meta">${p.match.home.name} vs ${p.match.away.name} · ${p.match.date.toLocaleDateString(undefined,{month:'short',day:'numeric'})}</div>
+        <div class="meta"><span class="prob">${(p.p*100).toFixed(0)}% implied</span>${p.dec? " · best "+p.dec.toFixed(2)+"x"+(p.book? " @ "+p.book:""):""}</div>
+        ${p.dec? `<div class="meta">${money(stake)} → <span class="prob">${money(stake*p.dec)}</span> (+${money(stake*(p.dec-1))} profit)</div>`:""}
+      </div>`).join("");
+  }
+
+  // value picks: best available price beats the consensus probability
+  const vals = [];
+  ms.filter(m=>m.state==="pre" && m.market).forEach(m=>{
+    [["h",m.home.name,m.home.id],["d","Draw",""],["a",m.away.name,m.away.id]].forEach(([k,nm,tid])=>{
+      const mk = m.market[k];
+      if(mk?.p && mk?.dec && m.market.books>=5){
+        const ev = mk.dec*mk.p - 1;
+        if(ev > 0.015) vals.push({pick:nm, tid, ev, dec:mk.dec, book:mk.book, p:mk.p, match:m});
+      }
+    });
+  });
+  vals.sort((x,y)=>y.ev-x.ev);
+  const topV = vals.slice(0,4);
+  document.getElementById("valueWrap").style.display = topV.length? "block":"none";
+  if(topV.length){
+    document.getElementById("valuePicks").innerHTML = topV.map((v,i)=>`
+      <div class="value-card" data-tid="${v.tid}">
+        <div class="rank">#${i+1} VALUE</div>
+        <div class="pick">${v.pick}${v.pick==="Draw"?"":" to win"}</div>
+        <div class="meta">${v.match.home.name} vs ${v.match.away.name} · ${v.match.date.toLocaleDateString(undefined,{month:'short',day:'numeric'})}</div>
+        <div class="meta"><span class="ev">+${(v.ev*100).toFixed(1)}% edge vs consensus</span> · ${(v.p*100).toFixed(0)}% implied</div>
+        <div class="meta">${v.dec.toFixed(2)}x @ ${v.book} · ${money(stake)} → <span class="ev">${money(stake*v.dec)}</span></div>
+      </div>`).join("");
+  }
+
+  // safest O/U bets across the slate
+  const ouCands = [];
+  ms.filter(m=>m.state==="pre").forEach(m=>{
+    const oa = m._oa || (m._oa = ouAnalysis(m));
+    if(!oa) return;
+    ouItems(m, oa).forEach(x=> ouCands.push({...x, match:m}));
+  });
+  ouCands.sort((x,y)=>y.p-x.p);
+  const topOU = ouCands.slice(0,4);
+  document.getElementById("ouWrap").style.display = topOU.length? "block":"none";
+  if(topOU.length){
+    document.getElementById("ouPicks").innerHTML = topOU.map((x,i)=>`
+      <div class="ou-card">
+        <div class="rank">#${i+1} SAFEST O/U</div>
+        <div class="pick">${x.lbl} goals</div>
+        <div class="meta">${x.match.home.name} vs ${x.match.away.name} · ${x.match.date.toLocaleDateString(undefined,{month:'short',day:'numeric'})}</div>
+        <div class="meta"><span class="prob">${(x.p*100).toFixed(0)}% (model)</span> · ${x.price? x.price.toFixed(2)+"x @ "+x.book : "fair "+x.fair.toFixed(2)+"x"}</div>
+        ${x.price? `<div class="meta">${money(stake)} → <span class="prob">${money(stake*x.price)}</span> (+${money(stake*(x.price-1))} profit)</div>`:""}
+      </div>`).join("");
+  }
+
+  wrap.innerHTML = ms.map(m=>{
+    const dt = m.date.toLocaleString(undefined,{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+    const live = m.state==="in", done = m.state==="post";
+    const h=sideData(m,"h"), d=sideData(m,"d"), a=sideData(m,"a");
+    let oddsHtml = '<div class="no-odds">No odds posted yet' + (m.rawDetails? " · line: "+m.rawDetails : "") + '</div>';
+    if(h.p!=null && a.p!=null){
+      const cells = [{lbl:m.home.name, o:h},{lbl:"Draw", o:d},{lbl:m.away.name, o:a}];
+      const best = Math.max(...cells.map(c=>c.o.p||0));
+      const oa = (!done && !live)? (m._oa || (m._oa = ouAnalysis(m))) : null;
+      const tot = m.market?.totals;
+      let ouModel = "";
+      if(oa){
+        const items = ouItems(m, oa);
+        const bestP = Math.max(...items.map(x=>x.p));
+        ouModel = '<div class="ourow">' + items.map(x=>`
+          <div class="odd mini ${x.p===bestP?"bestou":""}">
+            <div class="lbl">${x.lbl}</div>
+            <div class="ml">${(x.p*100).toFixed(0)}%</div>
+            <div class="dec">${x.price? x.price.toFixed(2)+"x @ "+x.book : "fair "+x.fair.toFixed(2)+"x"}</div>
+            ${x.price? `<div class="pay">${money(stake)} → ${money(stake*x.price)}</div>`:""}
+          </div>`).join("") + '</div>' +
+          `<div class="xg">Est. goals (model): <b>${m.home.abbr||m.home.name} ${oa.lh.toFixed(1)} – ${oa.la.toFixed(1)} ${m.away.abbr||m.away.name}</b> · most likely score <b>${oa.score.h}–${oa.score.a}</b> (${(oa.score.p*100).toFixed(0)}%)</div>`;
+      }
+      oddsHtml = '<div class="oddsrow">' + cells.map(c=>`
+        <div class="odd ${(!done && !live && c.o.p===best)?"best":""}">
+          <div class="lbl">${c.lbl}</div>
+          <div class="ml">${c.o.dec? c.o.dec.toFixed(2)+"x" : fmtMl(c.o.ml)}${c.o.est?' <span class="est">est.</span>':""}</div>
+          <div class="dec">${c.o.book? "best @ "+c.o.book : (c.o.ml!=null? fmtMl(c.o.ml):"")}</div>
+          <div class="pct">${c.o.p!=null?(c.o.p*100).toFixed(0)+"%":""}</div>
+          ${c.o.dec? `<div class="pay">${money(stake)} → ${money(stake*c.o.dec)}</div>`:""}
+          <div class="bar"><i style="width:${c.o.p?(c.o.p*100):0}%"></i></div>
+        </div>`).join("") + '</div>' +
+        (tot && (tot.over||tot.under)? '<div class="totrow">' + [["Over",tot.over],["Under",tot.under]].map(([lbl,t])=>t? `
+          <div class="odd">
+            <div class="lbl">${lbl} ${tot.point} goals</div>
+            <div class="ml">${t.dec.toFixed(2)}x</div>
+            <div class="dec">best @ ${t.book}</div>
+            <div class="pay">${money(stake)} → ${money(stake*t.dec)}</div>
+          </div>`:"<div></div>").join("") + '</div>' : "") +
+        ouModel +
+        `<div class="no-odds">${m.market? m.market.books+" bookmakers · consensus probabilities":""}${!tot && m.odds?.ou? (m.market?" · ":"")+"O/U "+m.odds.ou:""}</div>`;
+    }
+    return `
+    <div class="match">
+      <div class="match-top">
+        <span>${dt}${m.venue? " · "+m.venue:""}${m.note? " · "+m.note:""}</span>
+        <span class="${live?'status-live':''}">${live?"● LIVE ":""}${m.statusTxt}</span>
+      </div>
+      <div class="teams">
+        <div class="team ${m.home.id?'clickable':''}" data-tid="${m.home.id||''}" title="Click for recent matches">
+          ${m.home.logo?`<img src="${m.home.logo}" alt="">`:""}
+          <div><div class="name">${m.home.name}</div>${m.home.form?`<div class="form">${m.home.form}</div>`:""}</div>
+        </div>
+        ${(live||done)? `<div class="score">${m.home.score??""} – ${m.away.score??""}</div>` : '<div class="vs">VS</div>'}
+        <div class="team away ${m.away.id?'clickable':''}" data-tid="${m.away.id||''}" title="Click for recent matches">
+          ${m.away.logo?`<img src="${m.away.logo}" alt="">`:""}
+          <div><div class="name">${m.away.name}</div>${m.away.form?`<div class="form">${m.away.form}</div>`:""}</div>
+        </div>
+      </div>
+      ${done? "" : oddsHtml}
+    </div>`;
+  }).join("");
+}
+
+function toggleKey(){
+  const kb = document.getElementById("keybox");
+  document.getElementById("keyInput").value = oddsKey;
+  kb.classList.toggle("open");
+}
+function saveKey(){
+  oddsKey = document.getElementById("keyInput").value.trim();
+  localStorage.setItem("oddsApiKey", oddsKey);
+  document.getElementById("keybox").classList.remove("open");
+  load();
+}
+
+// ---------- Team detail modal ----------
+const TEAMS = {};
+function indexTeams(ms){ ms.forEach(m=>{ if(m.home.id) TEAMS[m.home.id]=m.home; if(m.away.id) TEAMS[m.away.id]=m.away; }); }
+
+async function openTeam(tid){
+  const t = TEAMS[tid]; if(!t) return;
+  document.getElementById("mName").textContent = t.name;
+  const img = document.getElementById("mLogo");
+  if(t.logo){ img.src=t.logo; img.style.display="block"; } else img.style.display="none";
+  document.getElementById("mBody").innerHTML = '<div class="loading">Loading team data…</div>';
+  document.getElementById("modalBg").classList.add("open");
+  try{
+    const res = await fetch("https://site.api.espn.com/apis/site/v2/sports/soccer/all/teams/" + tid + "/schedule");
+    if(!res.ok) throw new Error("HTTP "+res.status);
+    const data = await res.json();
+    const now = new Date();
+    const games = (data.events||[]).map(ev=>{
+      const comp = ev.competitions?.[0]||{};
+      const cs = comp.competitors||[];
+      const me  = cs.find(c=>String(c.team?.id)===String(tid)) || {};
+      const opp = cs.find(c=>String(c.team?.id)!==String(tid)) || {};
+      const myS = me.score?.displayValue, opS = opp.score?.displayValue;
+      const played = myS!=null && myS!=="" && new Date(ev.date) < now;
+      let r = "U";
+      if(played){
+        if(me.winner) r="W"; else if(opp.winner) r="L";
+        else r = (myS===opS)? "D" : "U";
+      }
+      return {
+        date:new Date(ev.date), played, r,
+        opp: opp.team?.displayName||"?", oppLogo: opp.team?.logo||"",
+        ha: me.homeAway==="home"?"H":"A",
+        score: played? myS+" – "+opS : null,
+        comp: ev.seasonType?.name || ev.season?.displayName || ""
+      };
+    }).sort((a,b)=>a.date-b.date);
+    const past = games.filter(g=>g.played).slice(-10).reverse();
+    const next = games.filter(g=>!g.played && g.date>=now).slice(0,4);
+    const wins = past.filter(g=>g.r==="W").length, draws = past.filter(g=>g.r==="D").length, losses = past.filter(g=>g.r==="L").length;
+    const row = g=>`
+      <div class="mrow">
+        <div class="res ${g.r}">${g.played? g.r : "·"}</div>
+        <div class="opp">${g.ha==="H"?"vs":"@"} ${g.opp}</div>
+        ${g.score? `<div class="sc">${g.score}</div>`:""}
+        <div class="when">${g.date.toLocaleDateString(undefined,{month:'short',day:'numeric',year:'2-digit'})}${g.comp? "<br>"+g.comp.replace(/^20\d\d /,""):""}</div>
+      </div>`;
+    document.getElementById("mBody").innerHTML =
+      (past.length? `
+        <div class="section-title" style="margin-top:6px">Last ${past.length} matches · ${wins}W ${draws}D ${losses}L</div>
+        <div class="pills">${past.slice(0,5).reverse().map(g=>`<div class="pill ${g.r}">${g.r}</div>`).join("")}</div>
+        ${past.map(row).join("")}` : '<div class="no-odds">No recent results in the feed.</div>') +
+      (next.length? `<div class="section-title">Upcoming</div>${next.map(row).join("")}`:"");
+  }catch(e){
+    document.getElementById("mBody").innerHTML = '<div class="no-odds">Couldn\'t load team data ('+e.message+'). Try again.</div>';
+  }
+}
+function closeTeam(){ document.getElementById("modalBg").classList.remove("open"); }
+document.getElementById("modalBg").addEventListener("click", e=>{ if(e.target.id==="modalBg") closeTeam(); });
+document.getElementById("matches").addEventListener("click", e=>{
+  const t = e.target.closest(".team.clickable");
+  if(t && t.dataset.tid) openTeam(t.dataset.tid);
+});
+document.getElementById("safest").addEventListener("click", e=>{
+  const c = e.target.closest(".safe-card");
+  if(c && c.dataset.tid) openTeam(c.dataset.tid);
+});
+document.getElementById("valuePicks").addEventListener("click", e=>{
+  const c = e.target.closest(".value-card");
+  if(c && c.dataset.tid) openTeam(c.dataset.tid);
+});
+const stakeIn = document.getElementById("stakeIn");
+stakeIn.value = stake;
+stakeIn.addEventListener("change", ()=>{
+  stake = Math.max(1, parseFloat(stakeIn.value)||1000);
+  stakeIn.value = stake;
+  localStorage.setItem("stakeAmt", stake);
+  if(LAST_MS.length) render(LAST_MS);
+});
+// ---------------------------------------
+
+document.getElementById("controls").addEventListener("click", e=>{
+  const b = e.target.closest("button[data-range]");
+  if(!b) return;
+  document.querySelectorAll("#controls button").forEach(x=>x.classList.remove("active"));
+  b.classList.add("active");
+  range = b.dataset.range;
+  load();
+});
+load();
+</script>
+</body>
+</html>
